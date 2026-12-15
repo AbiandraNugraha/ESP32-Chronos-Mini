@@ -1,58 +1,53 @@
-Y68 Chronos ESP32 Mini Watch
+# ESP32 Chronos Smartwatch
 
-A lightweight, single-button smartwatch firmware built for ESP32 boards with a 240×240 TFT display, powered by the ChronosESP32 and TFT_eSPI libraries.
+A dual-touch smartwatch firmware built for ESP32 boards with a 240×240 TFT display, powered by the **ChronosESP32** and **TFT_eSPI** libraries.
 
-Features
+## Features
 
-• Real-Time Sync: Automatically syncs time, date, weather forecasts, notifications, and phone battery status over Bluetooth Low Energy (BLE) using the Chronos companion app.
-• 9 Interactive Screens: Navigate through Time, Weather, Messages, Turn-by-Turn Navigation, Music Control, Remote Camera Shutter, Find Phone, Alarms, and Device/SOS Info.
-• Instant Alerts: Full-screen popups for incoming phone calls, active alarms, and "Find Watch" triggers.
-• Customizable Themes: Cycle between 4 built-in accent color palettes directly from the watch face.
-• Single-Button UI: Full navigation and contextual actions controlled via a single push button (GPIO 0).
+- **Dual-Touch Navigation:** Dedicated capacitive touch inputs for switching screens (`GPIO 33`) and triggering actions/watchfaces (`GPIO 13`).
+- **3 Built-In Watchfaces:** Cycle between Classic Digital (with step/HR stats), Bold Cyber Accent, and Minimalist Stacked layouts directly from the home screen.
+- **9 Interactive Screens:** Watchface, Notifications, Weather, Music Control, Remote Camera, Turn-by-Turn Navigation, Alarms, Contacts & QRs, and Find Phone.
+- **Health Telemetry Simulation:** Responds to Chronos app health sync requests (Steps, Sleep, Heart Rate, SpO2, Blood Pressure, and Temperature) with realistic telemetry.
+- **Real-Time Alerts:** Full-screen incoming call banner and visual flash alerts when "Find Watch" is triggered from the smartphone.
 
-Hardware & Wiring
+## Hardware & Wiring
 
-• Microcontroller: ESP32 (configured with BLE device name Y68 Chronos)
-• Display: 240×240 ST7789 TFT LCD (configured via TFT_eSPI)
-• Input: Momentary push button connected to GPIO 0 (uses internal pull-up; active LOW)
+- **Microcontroller:** ESP32 (configured as `ESP32 Watch` / `CF_ESP32_240x240`)
+- **Display:** 240×240 TFT LCD (configured via `TFT_eSPI`)
+- **Capacitive Touch Inputs:**
+  - **Select / Action Pin (`TOUCH_SELECT_PIN`):** `GPIO 13`
+  - **Mode / Screen Pin (`TOUCH_MODE_PIN`):** `GPIO 33`
+  - **Touch Threshold:** `30` *(adjust `TOUCH_THRESHOLD` in code depending on wire length and pad size)*
 
-Dependencies
+## Dependencies
 
 Install the following libraries via the Arduino Library Manager or PlatformIO:
-1. TFT_eSPI by Bodmer (configure your display driver and pins in User_Setup.h)
-2. ChronosESP32 by fbiego
 
-Button Controls
+1. **TFT_eSPI** by Bodmer *(configure your display driver and pins in `User_Setup.h`)*
+2. **ChronosESP32** by fbiego
 
-All interactions rely on three gestures using the button on GPIO 0:
+## Touch Controls
 
-Gesture	Global / Default Action	Screen-Specific Actions
-Single Click
-	Cycle to the next screen (or dismiss incoming call/alarm alerts)	—
-Double Click
-	Cycle through sub-items (Weather days, Messages, Alarms, QR codes)	Music: Next Track
-Long Press (≥ 600ms)
-	—	Time: Switch color theme (4 presets)
-Messages: Clear all notifications
-Music: Play / Pause
-Camera: Capture photo
-Find Phone: Toggle phone ring
+| Touch Input | Home Screen (Watchface) | Menu / Function Screens | Incoming Call Overlay |
+| :--- | :--- | :--- | :--- |
+| **Mode (`GPIO 33`)** | Cycle to next screen | Cycle to next screen | Dismiss call banner |
+| **Select (`GPIO 13`)** | Cycle between 3 watchfaces | **Notifications:** Next message<br>**Music:** Trigger & cycle action (`Play/Pause`, `Next`, `Prev`, `Vol+`, `Vol-`)<br>**Camera:** Capture photo<br>**Contacts & QRs:** Next contact / QR slot<br>**Find Phone:** Toggle phone ring<br>**Weather / Nav / Alarms:** Return to watchface | Dismiss call banner |
 
+## Screens Overview
 
-Screens Overview
+1. **Watchface (`SCR_WATCHFACE`):** Displays time, date, and dynamic widgets across 3 selectable styles.
+2. **Notifications (`SCR_NOTIFICATIONS`):** Auto-opens on new alerts; displays app source, timestamp, title, and message body.
+3. **Weather (`SCR_WEATHER`):** Shows synced city name, current temperature, and daily High/Low.
+4. **Music Control (`SCR_MUSIC`):** Displays current track title and artist with 5 media control commands.
+5. **Remote Camera (`SCR_CAMERA`):** Shows camera readiness status and triggers the smartphone shutter.
+6. **Navigation (`SCR_NAVIGATION`):** Renders a 48×48 turn-by-turn direction icon, distance, ETA, and street instructions.
+7. **Alarms (`SCR_ALARMS`):** Lists the first 5 synced alarm slots with time and `[ON]`/`[OFF]` status.
+8. **Contacts & QRs (`SCR_CONTACTS_QR`):** Browse synced phone contacts and stored QR code slots.
+9. **Find Phone (`SCR_FIND_PHONE`):** Rings the paired smartphone to help locate it.
 
-1. Time (P_TIME): Digital clock with AM/PM, date pill, local temperature, and dual-arc accent rings.
-2. Weather (P_WTHR): Current temperature, city name, daily High/Low, UV index, and multi-day forecast cycling.
-3. Messages (P_MSG): Displays app name, sender title, and message body preview with notification cycling.
-4. Navigation (P_NAV): Auto-switches when navigation starts on the phone; displays turn icon, distance, ETA, and street instructions.
-5. Music (P_MUS): Shows current track title, artist, playback status (PLAYING / PAUSED), and media controls.
-6. Camera (P_CAM): Remote shutter trigger when the Chronos app camera is open.
-7. Find Phone (P_FIND): Triggers an audible ring on the connected smartphone.
-8. Alarms (P_ALRM): View all 8 synced alarm slots and their ON/OFF status.
-9. Info & SOS (P_INFO): Displays the watch MAC address, configured SOS contact, saved QR labels, and companion app version.
+## Getting Started
 
-Getting Started
-
-1. Configure your 240×240 display pinout in the TFT_eSPI library setup file.
-2. Flash the sketch to your ESP32 board.
-3. Open the Chronos app on your smartphone, scan for Y68 Chronos, and pair to sync time and data.
+1. Configure your 240×240 display pinout in the `TFT_eSPI` library setup file.
+2. Connect touch pads or wires to **GPIO 13** and **GPIO 33** (calibrate `TOUCH_THRESHOLD` if needed).
+3. Flash the sketch to your ESP32 board.
+4. Open the **Chronos** app on your smartphone, pair with **`ESP32 Watch`**, and sync your data.
